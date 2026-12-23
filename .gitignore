@@ -2,11 +2,14 @@
 # Never publish: save games, Steam stats, game files, files generated or dumped from the game, third-party binaries.
 /*
 !/.gitignore
+!/.gitattributes
+!/install.bat
+!/uninstall.bat
+!/prebuilt/
 !/README.md
 !/LICENSE
 !/THIRD-PARTY-NOTICES.md
 !/build.ps1
-!/package.ps1
 !/dev-install.ps1
 !/dev-uninstall.ps1
 !/src/

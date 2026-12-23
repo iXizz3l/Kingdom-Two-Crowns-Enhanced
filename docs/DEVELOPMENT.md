@@ -29,9 +29,9 @@ limited to one method, plus a note here.
 | `gen/` | Interop generator (Cpp2IL + Il2CppInterop). BepInEx's own generation crashes on this game (properties without accessors), so `gen` drops those first. Players run it through the installer. |
 | `disasm/` | Annotated disassembler for game methods: `disasm.exe GameAssembly.dll global-metadata.dat Type.Method` or `callers <hexaddr>`. Set `ALLMOV=1` to see all `mov` instructions (stat ids etc.). |
 | `dump/` | Read-only Python scripts for the asset files: list objects, render sprites, dump MonoBehaviour fields (`mb.py`), banner formations, achievement requirements |
-| `installer/` | What players run (`install.bat`, `uninstall.bat`) |
-| `build.ps1` | Developer build: generate interop locally, build, check, create `dist/` (includes interop, never publish it) |
-| `package.ps1` | Player download `release/KTC-Enhanced-<version>.zip`, without anything from the game |
+| `install.bat`, `uninstall.bat`, `installer/` | What players run. The installer downloads BepInEx and a .NET 8 runtime (checksums pinned in `installer/install.ps1`), copies `prebuilt/WorkerCounter.dll`, and runs `prebuilt/generator` on the player's game |
+| `prebuilt/` | Our built mod and generator, committed so players can install from the repository zip. `build.ps1` refreshes it: commit it with every code change |
+| `build.ps1` | Developer build: generate interop locally, build, check, create `dist/` (includes interop, never publish it) and refresh `prebuilt/` |
 | `dev-install.ps1` / `dev-uninstall.ps1` | Copy `dist/` into / remove it from the game folder |
 
 ## Setting up `tools/` (not in the repository)
@@ -46,7 +46,8 @@ limited to one method, plus a note here.
 | `tools/interop/`, `tools/dummy/` | Created by `build.ps1` | |
 | `tools/nuget/` | NuGet cache, filled by the first build | |
 
-Then: `build.ps1` (finds the game through Steam; or `-Game "<folder>"`), `dev-install.ps1` to test, `package.ps1` for a release.
+Then: `build.ps1` (finds the game through Steam; or `-Game "<folder>"`), `dev-install.ps1` to test, commit `prebuilt/` for players.
+When changing the BepInEx build or .NET runtime version, update the URLs and SHA-256 checksums in `installer/install.ps1`.
 After a game update: rerun `build.ps1` (and update the Unity version in the links if it changed).
 
 ## Publishing rules
@@ -54,7 +55,7 @@ After a game update: rerun `build.ps1` (and update the Unity version in the link
 - Never commit anything from the game: no interop or dummy assemblies, no disassembly or dump output, no sprites,
   no asset files. `.gitignore` is an allow-list for this reason.
 - Never commit save games, Steam files or logs (they contain personal paths and ids).
-- `package.ps1` refuses to build a download that contains game-derived files.
+- There are no GitHub releases: players download the repository as a zip, so `prebuilt/` must always match `src/`.
 
 ## How the game works (verified in the disassembly)
 

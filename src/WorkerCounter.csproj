@@ -10,6 +10,10 @@
     <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <NoWarn>CS1701;CS1702;MSB3277</NoWarn>
+    <!-- No debug file path in the DLL: it would contain the builder's folder (and user name) -->
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=.</PathMap>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="../tools/bepinex/dotnet/System*.dll;../tools/bepinex/dotnet/netstandard.dll;../tools/bepinex/dotnet/mscorlib.dll" Exclude="../tools/bepinex/dotnet/*Native*.dll" Private="false" />

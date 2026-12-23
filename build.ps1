@@ -23,3 +23,13 @@ Copy-Item "$r\src\bin\Release\net6.0\WorkerCounter.dll" "$d\BepInEx\plugins"
 [IO.File]::WriteAllText("$d\BepInEx\interop\assembly-hash.txt", (& $check hash $asm "$r\tools\bepinex\BepInEx\core"))
 [IO.File]::WriteAllText("$d\BepInEx\config\BepInEx.cfg", "[Logging.Console]`r`nEnabled = false`r`n")
 "Package ready: $d"
+
+# prebuilt\ is what players install from the repository zip: our own built files only (the installer downloads
+# BepInEx and the .NET runtime itself and generates the interop files on the player's PC).
+$pre = "$r\prebuilt"; $genOut = "$r\gen\bin\publish"
+Invoke-Step $dotnet @('publish', "$r\gen", '-c', 'Release', '-o', $genOut, '--self-contained', 'false', '-v', 'q')
+if (Test-Path "$pre\generator") { Remove-Item "$pre\generator" -Recurse -Force }
+New-Item -ItemType Directory -Force "$pre\generator" | Out-Null
+Copy-Item "$r\src\bin\Release\net6.0\WorkerCounter.dll" $pre -Force
+Copy-Item "$genOut\gen.dll", "$genOut\gen.deps.json", "$genOut\gen.runtimeconfig.json", "$genOut\Microsoft.Extensions.*.dll" "$pre\generator"
+"Prebuilt files updated: $pre"
