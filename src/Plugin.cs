@@ -15,7 +15,7 @@ namespace WorkerCounter;
 
 // Read-only towards the game: reads unit lists, sprites etc. and draws on its own canvas. No calls into save/load code.
 // The exceptions are UnlimitedGold.cs, TimeSkip.cs and GreedStrength.cs, which can be switched off.
-[BepInPlugin(Guid, "Worker Counter", "1.12.2")]
+[BepInPlugin(Guid, "Worker Counter", "1.12.3")]
 public class Plugin : BasePlugin
 {
     internal const string Guid = "local.ktc.workercounter";
@@ -188,9 +188,9 @@ public class CounterOverlay : MonoBehaviour
         _tick++;
         BuildCanvas();
 
-        var tags = Order.Where(_units.ContainsKey)
-            .Concat(_units.Keys.Where(t => !Order.Contains(t)).OrderBy(t => t, StringComparer.Ordinal))
-            .Where(t => t != "Beggar" || Plugin.ShowBeggars.Value).ToList();
+        // Upgraded variants (e.g. WorkerPapyrus) right after their base unit; other unknown units at the end.
+        var tags = _units.Keys.Where(t => t != "Beggar" || Plugin.ShowBeggars.Value)
+            .OrderBy(t => Rank(BaseTag(t))).ThenBy(t => t == BaseTag(t) ? 0 : 1).ThenBy(t => t, StringComparer.Ordinal).ToList();
 
         foreach (var tag in tags)
         {
@@ -301,30 +301,37 @@ public class CounterOverlay : MonoBehaviour
         var fontSize = Ui.RowFontSize;
         float gap = size * 0.15f, spacing = size * 0.6f, total = -spacing;
 
-        var row = new List<(Cell Cell, float Icon, float Height, float Number)>();
+        var row = new List<(Cell Cell, float Icon, float Height, float Number, float Before)>();
         foreach (var (tag, cell) in _cells)
         {
             var show = tags.Contains(tag) && cell.PixelWidth > 0f; // never show a number without its icon
             if (cell.Root.activeSelf != show) cell.Root.SetActive(show);
         }
+        // A unit and its upgrades (same BaseTag) stand close together; groups are further apart.
+        string lastBase = null;
+        total = 0f;
         foreach (var tag in tags)
         {
             var cell = _cells[tag];
             if (cell.PixelWidth <= 0f) continue;
             var scale = Math.Min(size / cell.PixelHeight, size * 1.6f / cell.PixelWidth);
             cell.Number.fontSize = fontSize;
-            var item = (cell, cell.PixelWidth * scale, cell.PixelHeight * scale, cell.Number.preferredWidth);
+            var group = BaseTag(tag);
+            var before = row.Count == 0 ? 0f : group == lastBase ? spacing * 0.3f : spacing;
+            lastBase = group;
+            var item = (cell, cell.PixelWidth * scale, cell.PixelHeight * scale, cell.Number.preferredWidth, before);
             row.Add(item);
-            total += item.Item2 + gap + item.Item4 + spacing;
+            total += before + item.Item2 + gap + item.Item4;
         }
 
         var x = (Screen.width - total) / 2f;
-        foreach (var (cell, icon, height, number) in row)
+        foreach (var (cell, icon, height, number, before) in row)
         {
+            x += before;
             Ui.Place(cell.Root, x, top, icon + gap + number, size);
             Ui.Place(cell.Icon.gameObject, 0f, size - height, icon, height); // feet on one line
             Ui.Place(cell.Number.gameObject, icon + gap, 0f, number, size);
-            x += icon + gap + number + spacing;
+            x += icon + gap + number;
         }
     }
 
@@ -461,6 +468,17 @@ public class CounterOverlay : MonoBehaviour
             cell.Icon.material = source.Icon.material;
         }
         return cell;
+    }
+
+    // The unit a tag belongs to: itself if it is in Order, else the longest Order tag it starts with
+    // ("WorkerPapyrus" -> "Worker", "FarmerPapyrus" -> "Farmer"), so upgrades sit next to their base unit.
+    private static string BaseTag(string tag)
+    {
+        if (Array.IndexOf(Order, tag) >= 0) return tag;
+        string best = null;
+        foreach (var o in Order)
+            if (tag.StartsWith(o, StringComparison.Ordinal) && (best == null || o.Length > best.Length)) best = o;
+        return best ?? tag;
     }
 
     // Same order as the top row.
