@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>WorkerCounter</AssemblyName>
+    <Version>1.12.2</Version>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <!-- Compile against the .NET runtime bundled with BepInEx: no extra downloads needed -->
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <NoWarn>CS1701;CS1702;MSB3277</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="../tools/bepinex/dotnet/System*.dll;../tools/bepinex/dotnet/netstandard.dll;../tools/bepinex/dotnet/mscorlib.dll" Exclude="../tools/bepinex/dotnet/*Native*.dll" Private="false" />
+    <Reference Include="../tools/bepinex/BepInEx/core/0Harmony.dll;../tools/bepinex/BepInEx/core/BepInEx.Core.dll;../tools/bepinex/BepInEx/core/BepInEx.Unity.IL2CPP.dll;../tools/bepinex/BepInEx/core/Il2CppInterop.Runtime.dll;../tools/bepinex/BepInEx/core/Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="../tools/interop/Assembly-CSharp.dll;../tools/interop/Assembly-CSharp-firstpass.dll;../tools/interop/*Haglet*.dll;../tools/interop/*Coatsink*.dll;../tools/interop/Rewired_Core.dll;../tools/interop/Il2Cpp*.dll;../tools/interop/UnityEngine.CoreModule.dll;../tools/interop/UnityEngine.IMGUIModule.dll;../tools/interop/UnityEngine.TextRenderingModule.dll;../tools/interop/UnityEngine.UI.dll;../tools/interop/UnityEngine.UIModule.dll" Private="false" />
+  </ItemGroup>
+</Project>

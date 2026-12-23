@@ -1,0 +1,25 @@
+# Allow-list: only these files are ever published. Everything else stays local.
+# Never publish: save games, Steam stats, game files, files generated or dumped from the game, third-party binaries.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/THIRD-PARTY-NOTICES.md
+!/build.ps1
+!/package.ps1
+!/dev-install.ps1
+!/dev-uninstall.ps1
+!/src/
+!/check/
+!/gen/
+!/disasm/
+!/dump/
+!/installer/
+!/docs/
+
+bin/
+obj/
+__pycache__/
+*.pyc
+*.log
+*.user
