@@ -1,4 +1,4 @@
-<!-- Icon goes here once generated: <p align="center"><img src="docs/images/icon.png" width="160"></p> -->
+<p align="center"><img src="docs/images/icon.png" width="200" alt="Kingdom Two Crowns Enhanced icon"></p>
 
 # Kingdom Two Crowns Enhanced
 
